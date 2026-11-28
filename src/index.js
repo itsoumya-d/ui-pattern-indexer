@@ -2,4 +2,5 @@
 // Copyright (c) 2026 Soumya Debnath
 
 export { UIPatternIndexer, UIPatternError } from './indexer.js';
+export { MobileJourneyValidator } from './journey_validator.js';
 export { runBenchmark, generateSyntheticDataset, runLinearScan } from './benchmark.js';

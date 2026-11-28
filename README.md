@@ -65,6 +65,47 @@ console.log(query.sql);
 // ORDER BY indexed_at DESC LIMIT 50 OFFSET 0;
 ```
 
+## Mobile Customer Journey Flow Topology & Transition Contract Validator
+The `MobileJourneyValidator` verifies that multi-step mobile navigation flows (such as search, booking, check-in, seat selection, and digital pass presentation) satisfy strict topology invariants before deployment to production client applications:
+
+- **State Reachability & Cycle Exit**: Verifies via depth-first graph traversal that every declared step is reachable from the initial route and leads to an explicit terminal state (`__TERMINAL__`).
+- **Pattern Catalog Alignment**: Cross-validates step references against registered design system patterns in `UIPatternIndexer`.
+- **BFF Route Contract Compilation**: Generates deterministic navigation routing tables with backstack preservation policies and offline fallback metadata for mobile Backend-For-Frontend services.
+
+```javascript
+import { UIPatternIndexer, MobileJourneyValidator } from 'ui-pattern-indexer';
+
+const indexer = new UIPatternIndexer();
+indexer.addPattern({ id: 'pat_search', title: 'Flight Search', platform: 'ios', category: 'discovery' });
+indexer.addPattern({ id: 'pat_select', title: 'Seat Selection', platform: 'ios', category: 'booking' });
+
+const validator = new MobileJourneyValidator(indexer);
+const contract = validator.compileBffContract({
+  id: 'customer_booking_flow',
+  platform: 'ios',
+  initialStep: 'step_search',
+  steps: [
+    {
+      id: 'step_search',
+      patternId: 'pat_search',
+      transitions: [{ action: 'select', target: 'step_select', backstack: true }],
+    },
+    {
+      id: 'step_select',
+      patternId: 'pat_select',
+      transitions: [{ action: 'complete', target: '__TERMINAL__', backstack: false }],
+    },
+  ],
+});
+
+console.log(contract.initialRoute); // 'step_search'
+console.log(contract.routes.step_search.transitions[0].target); // 'step_select'
+```
+
+### Operational Limits
+- Validation operates in-memory over acyclic or loop-bounded state graphs up to 256 steps per journey.
+- Distributed session state synchronization across external backend stores must be handled by the consumer's BFF service layer.
+
 ## Maintenance Loop
 A scheduled daily GitHub Actions workflow executes the benchmark suite across synthetic UI taxonomy updates and monitors query latency distributions. If p95 latency exceeds the 35ms SLA threshold or schema validation fails, the run automatically logs an issue for human engineer review and index tuning.
 
