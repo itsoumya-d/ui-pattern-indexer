@@ -1,0 +1,20 @@
+{
+  "name": "ui-pattern-indexer",
+  "version": "1.0.0",
+  "description": "High-throughput UI design system pattern indexer and faceted search engine with PostgreSQL GIN query compilation",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "bench": "node src/benchmark.js"
+  },
+  "keywords": [
+    "ui-patterns",
+    "design-system",
+    "faceted-search",
+    "postgresql",
+    "supabase"
+  ],
+  "author": "Soumya Debnath",
+  "license": "MIT"
+}
