@@ -106,6 +106,54 @@ console.log(contract.routes.step_search.transitions[0].target); // 'step_select'
 - Validation operates in-memory over acyclic or loop-bounded state graphs up to 256 steps per journey.
 - Distributed session state synchronization across external backend stores must be handled by the consumer's BFF service layer.
 
+## Tool Evaluation & Build-vs-Buy Decision Engine
+
+The `ToolEvaluationEngine` evaluates, compares, and benchmarks UI pattern toolkits, design systems, and third-party component libraries. It synthesizes quantitative total cost of ownership (TCO) ratios, licensing restrictions, bundle footprint penalties, and accessibility (WCAG) compliance scores to produce data-backed build-versus-buy trade-off decisions for autonomous workflows and engineering teams.
+
+### Runnable Example
+
+```javascript
+import { ToolEvaluationEngine } from 'ui-pattern-indexer';
+
+const engine = new ToolEvaluationEngine();
+
+const candidates = [
+  {
+    id: 'radix-ui',
+    name: 'Radix UI Primitives',
+    license: 'MIT',
+    buildCostWeeks: 18,
+    integrationCostWeeks: 3,
+    annualMaintenanceWeeks: 1,
+    wcagComplianceScore: 0.98,
+    bundleKb: 24,
+    lastCommitDaysAgo: 5,
+  },
+  {
+    id: 'heavy-vendor-kit',
+    name: 'Legacy Commercial UI Suite',
+    license: 'Proprietary',
+    buildCostWeeks: 8,
+    integrationCostWeeks: 14,
+    annualMaintenanceWeeks: 6,
+    wcagComplianceScore: 0.70,
+    bundleKb: 380,
+    lastCommitDaysAgo: 210,
+  },
+];
+
+const evaluation = engine.evaluate(candidates);
+
+console.log('Recommendation:', evaluation.recommendation.decision); // 'BUY'
+console.log('Top candidate score:', evaluation.bestCandidate.score);
+console.log('Justification:', evaluation.recommendation.justification);
+```
+
+### Operational Limits
+- Candidate lists must contain between 1 and 256 tools per evaluation run.
+- Build and integration timeline estimates are bounded to a maximum of 520 engineering weeks.
+- Upstream package vulnerability scans and dynamic sandbox runtime checks require external telemetry pipelines.
+
 ## Maintenance Loop
 A scheduled daily GitHub Actions workflow executes the benchmark suite across synthetic UI taxonomy updates and monitors query latency distributions. If p95 latency exceeds the 35ms SLA threshold or schema validation fails, the run automatically logs an issue for human engineer review and index tuning.
 

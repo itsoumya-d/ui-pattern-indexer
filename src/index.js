@@ -4,3 +4,4 @@
 export { UIPatternIndexer, UIPatternError } from './indexer.js';
 export { MobileJourneyValidator } from './journey_validator.js';
 export { runBenchmark, generateSyntheticDataset, runLinearScan } from './benchmark.js';
+export { ToolEvaluationEngine, ToolEvaluationError } from './tool_evaluator.js';
