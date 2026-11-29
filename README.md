@@ -154,6 +154,82 @@ console.log('Justification:', evaluation.recommendation.justification);
 - Build and integration timeline estimates are bounded to a maximum of 520 engineering weeks.
 - Upstream package vulnerability scans and dynamic sandbox runtime checks require external telemetry pipelines.
 
+## Verify-and-Repair Quality Loop
+
+The `OutputVerifier` and `OutputRepairLoop` review search results against an explicit rubric, mechanically remediate defect patterns (such as malformed platform aliases, missing collections, or negative execution timings), record every repair iteration in an append-only JSONL ledger, and flag non-mechanical schema violations for human inspection.
+
+### Quality Scoring Rubric
+
+The verifier evaluates output across four categories defined in `src/rubric.json`:
+
+| Check ID | Description | Weight | Passing Criteria |
+|---|---|---|---|
+| `schema_integrity` | Top-level payload structure | 25 | `total`, `items`, `facets`, and `tookMs` exist and match types |
+| `item_validity` | Pattern item schema compliance | 35 | Items contain non-empty `id`, `title`, valid `platform` (`ios`, `android`, `web`), arrays for `components` and `tags` |
+| `facet_consistency` | Aggregated facet distribution | 20 | Facet tallies match item distribution across platforms and categories |
+| `numeric_bounds` | Numeric range boundaries | 20 | `total >= items.length >= 0`, `tookMs >= 0` |
+
+Minimum passing score: **80 / 100**.
+
+### Before / After Repair Example
+
+#### Input (Defective Payload)
+```javascript
+const unnormalizedOutput = {
+  total: -1,
+  tookMs: -5,
+  items: [
+    {
+      id: 'p-101',
+      title: 'Biometric Paywall Screen',
+      platform: '  IOS  ',
+      category: 'AUTH',
+      components: ['FACE-ID', 'PIN-PAD', 'face-id'],
+      tags: null,
+    },
+  ],
+  facets: null, // missing facets
+};
+
+// Initial verification score: 51 / 100 (FAIL)
+```
+
+#### Output (After Repair Loop)
+```javascript
+import { repairOutput } from 'ui-pattern-indexer';
+
+const result = repairOutput(unnormalizedOutput);
+
+console.log(result.passed); // true
+console.log(result.score);  // 100 / 100
+console.log(result.rounds); // 1
+console.log(result.output);
+// {
+//   total: 1,
+//   tookMs: 0,
+//   items: [{
+//     id: 'p-101',
+//     title: 'Biometric Paywall Screen',
+//     platform: 'ios',
+//     category: 'auth',
+//     components: ['face-id', 'pin-pad'],
+//     tags: [],
+//     metadata: {}
+//   }],
+//   facets: {
+//     platforms: { ios: 1 },
+//     categories: { auth: 1 },
+//     components: { 'face-id': 1, 'pin-pad': 1 },
+//     tags: {}
+//   }
+// }
+console.log(result.ledger);
+// ["{\"round\":1,\"timestamp\":\"...\",\"scoreBefore\":51,\"scoreAfter\":100,\"passed\":true,\"fixesApplied\":[...]}"]
+```
+
+### Non-Mechanical Fault Handling
+Non-mechanical defects (such as missing pattern identifiers or absent titles) cannot be resolved mechanically without domain-specific data fabrication. These items are preserved as-is and emitted under `reportedIssues` for human review.
+
 ## Maintenance Loop
 A scheduled daily GitHub Actions workflow executes the benchmark suite across synthetic UI taxonomy updates and monitors query latency distributions. If p95 latency exceeds the 35ms SLA threshold or schema validation fails, the run automatically logs an issue for human engineer review and index tuning.
 
