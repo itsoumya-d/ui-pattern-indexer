@@ -230,6 +230,41 @@ console.log(result.ledger);
 ### Non-Mechanical Fault Handling
 Non-mechanical defects (such as missing pattern identifiers or absent titles) cannot be resolved mechanically without domain-specific data fabrication. These items are preserved as-is and emitted under `reportedIssues` for human review.
 
+## Relational Schema Compiler & Parameterized MySQL Engine
+
+`RelationalSchemaCompiler` provides high-performance relational query compilation, DDL schema generation, and versioned database migration scripts for MySQL:
+
+```javascript
+import { RelationalSchemaCompiler } from 'ui-pattern-indexer';
+
+const compiler = new RelationalSchemaCompiler();
+
+// 1. Compile parameterized MySQL query with index hints and JSON functions
+const { sql, values } = compiler.compileMysqlQuery({
+  platform: 'web',
+  category: 'scheduling',
+  components: ['calendar-grid'],
+  indexHint: 'idx_platform_cat',
+  limit: 25,
+});
+
+console.log(sql);
+// SELECT id, title, platform, category, components, tags, metadata, indexed_at FROM ui_patterns USE INDEX (idx_platform_cat) WHERE platform = ? AND category = ? AND JSON_CONTAINS(components, ?) ORDER BY indexed_at DESC LIMIT ? OFFSET ?;
+console.log(values);
+// ['web', 'scheduling', '"calendar-grid"', 25, 0]
+
+// 2. Generate versioned relational DDL and migration scripts
+const migrationV1 = compiler.getMigrationScript(1);
+const migrationV2 = compiler.getMigrationScript(2);
+
+// 3. Compile backend-to-frontend REST data model contract
+const contract = compiler.compileDataModelContract();
+```
+
+### Limits and Coverage
+- Parameterized MySQL queries support B-tree and FULLTEXT indexes alongside JSON column queries.
+- Distributed sharded clustering and cross-partition transactions are managed at the enterprise service gateway tier.
+
 ## Maintenance Loop
 A scheduled daily GitHub Actions workflow executes the benchmark suite across synthetic UI taxonomy updates and monitors query latency distributions. If p95 latency exceeds the 35ms SLA threshold or schema validation fails, the run automatically logs an issue for human engineer review and index tuning.
 
