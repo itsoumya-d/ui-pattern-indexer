@@ -12,3 +12,4 @@ export {
   repairOutput,
   defaultRubric,
 } from './verify_repair.js';
+export { RelationalSchemaCompiler, RelationalCompilerError } from './relational_compiler.js';
