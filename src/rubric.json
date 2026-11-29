@@ -1,0 +1,27 @@
+{
+  "name": "ui_pattern_output_rubric",
+  "version": "1.0.0",
+  "minPassingScore": 80,
+  "checks": [
+    {
+      "id": "schema_integrity",
+      "weight": 25,
+      "description": "Top-level keys total, items, facets, tookMs exist and match schema types"
+    },
+    {
+      "id": "item_validity",
+      "weight": 35,
+      "description": "Items have non-empty id, title, category, arrays, and valid platform (ios, android, web)"
+    },
+    {
+      "id": "facet_consistency",
+      "weight": 20,
+      "description": "Facet counts accurately match item distribution across platforms, categories, components, tags"
+    },
+    {
+      "id": "numeric_bounds",
+      "weight": 20,
+      "description": "total >= items.length >= 0, tookMs >= 0"
+    }
+  ]
+}
