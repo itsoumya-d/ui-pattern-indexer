@@ -265,6 +265,30 @@ const contract = compiler.compileDataModelContract();
 - Parameterized MySQL queries support B-tree and FULLTEXT indexes alongside JSON column queries.
 - Distributed sharded clustering and cross-partition transactions are managed at the enterprise service gateway tier.
 
+## Consent-Gated Media Gallery Store
+
+`MediaConsentStore` provides a Redux/RxJS-style unidirectional state container and observable subscription stream (`subscribe`, `dispatch`, `syncConsentFromApi`, `projectPortalView`) for curating photo collections with entity recognition matches and consent checks:
+
+```javascript
+import { MediaConsentStore } from 'ui-pattern-indexer';
+
+const store = new MediaConsentStore({ minConfidence: 0.85 });
+store.dispatch({
+  type: 'INDEX_MEDIA',
+  payload: [{
+    mediaId: 'img-1',
+    title: 'Workshop',
+    portalScope: 'PARENT_PORTAL',
+    matches: [{ subjectId: 'stu-1', role: 'student', confidence: 0.93, consentGranted: true }],
+  }],
+});
+
+console.log(store.projectPortalView().visible.length); // 1
+```
+
+### Limits
+- Runs deterministic consent and confidence-threshold gates in memory using supplied recognition match payloads and REST API callbacks; pixel-level image decoding and model inference run upstream.
+
 ## Maintenance Loop
 A scheduled daily GitHub Actions workflow executes the benchmark suite across synthetic UI taxonomy updates and monitors query latency distributions. If p95 latency exceeds the 35ms SLA threshold or schema validation fails, the run automatically logs an issue for human engineer review and index tuning.
 
