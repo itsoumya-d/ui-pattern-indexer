@@ -292,5 +292,18 @@ console.log(store.projectPortalView().visible.length); // 1
 ## Maintenance Loop
 A scheduled daily GitHub Actions workflow executes the benchmark suite across synthetic UI taxonomy updates and monitors query latency distributions. If p95 latency exceeds the 35ms SLA threshold or schema validation fails, the run automatically logs an issue for human engineer review and index tuning.
 
+## Use it from an agent
+
+Install the repository skill into Claude Code, Codex, or Cursor:
+
+```bash
+git clone https://github.com/itsoumya-d/ui-pattern-indexer.git && cd ui-pattern-indexer
+cp -r skills/ui-pattern-indexer ~/.agents/skills/ui-pattern-indexer
+npm test && npm run skill:test
+```
+
+First prompt to give your agent:
+> Use the `ui-pattern-indexer` skill to search `patterns.json` for `ios` `bottom-sheet` screens, compile a parameterized PostgreSQL query, verify the output, and wait for my approval before exporting a snapshot.
+
 ## License
 [MIT](LICENSE) © 2026 Soumya Debnath
