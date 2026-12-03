@@ -4,8 +4,12 @@
   "description": "High-throughput UI design system pattern indexer and faceted search engine with PostgreSQL GIN query compilation",
   "type": "module",
   "main": "src/index.js",
+  "bin": {
+    "ui-pattern-indexer": "./src/cli.js"
+  },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
+    "skill:test": "node --test tests/agent_skill.test.mjs",
     "bench": "node src/benchmark.js"
   },
   "keywords": [
