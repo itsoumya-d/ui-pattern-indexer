@@ -14,3 +14,4 @@ export {
 } from './verify_repair.js';
 export { RelationalSchemaCompiler, RelationalCompilerError } from './relational_compiler.js';
 export { MediaConsentStore, MediaConsentError } from './media_consent_store.js';
+export { DocumentAccessGate, SecureDeliveryError } from './secure_delivery.js';
