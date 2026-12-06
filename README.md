@@ -289,6 +289,29 @@ console.log(store.projectPortalView().visible.length); // 1
 ### Limits
 - Runs deterministic consent and confidence-threshold gates in memory using supplied recognition match payloads and REST API callbacks; pixel-level image decoding and model inference run upstream.
 
+## Secure Document Delivery Gate
+
+`DocumentAccessGate` (`src/secure_delivery.js`) is the access-control and file-delivery check for indexed documents: register a document with an owner, optional role/subject allowances and a classification (PUBLIC, INTERNAL, CONFIDENTIAL), then `authorize(principal, documentId)` decides from owner, subject list, role match and classification — CONFIDENTIAL documents ignore role matches and require the owner or a listed subject. Allowed decisions carry a short-lived HMAC delivery token; `verifyDeliveryToken` checks signature, expiry, subject and document and reports malformed or tampered tokens as invalid results instead of throwing on untrusted input. Malformed registration/principal input throws coded `SecureDeliveryError`s, and a failing secret provider surfaces as `SECRET_UNAVAILABLE` with the underlying cause.
+
+```javascript
+import { DocumentAccessGate } from 'ui-pattern-indexer';
+
+const gate = new DocumentAccessGate({ secret: process.env.DELIVERY_SECRET, tokenTtlSeconds: 300 });
+gate.registerDocument({ documentId: 'doc-1', ownerId: 'alice', allowedRoles: ['editor'], classification: 'CONFIDENTIAL' });
+
+const decision = gate.authorize({ subjectId: 'bob', roles: ['editor'] }, 'doc-1');
+console.log(decision.allowed); // false — CONFIDENTIAL ignores role matches
+const delivery = gate.deliverDocument({ subjectId: 'alice', roles: [], documentId: 'doc-1' });
+console.log(delivery.delivered); // true — the owner is authorized and receives a token
+```
+
+Measured: `node --test tests/secure_delivery.test.mjs` — 6/6 passing (normal role/owner access, empty and malformed input, expiry boundary at the exact second, secret-provider failure, and a consistent access matrix over 3 classifications × 4 principals with tampered tokens never verifying); full suite 54/54.
+
+### Limits
+- Authorization only: no file bytes are stored or streamed here — the caller serves the file after `delivered: true`.
+- No account system: the caller authenticates the subject upstream; the gate only decides access for the authenticated id and roles it is given.
+- Tokens are stateless HMAC with a TTL (default 300s): revocation is short TTLs or secret rotation, there is no blocklist.
+
 ## Maintenance Loop
 A scheduled daily GitHub Actions workflow executes the benchmark suite across synthetic UI taxonomy updates and monitors query latency distributions. If p95 latency exceeds the 35ms SLA threshold or schema validation fails, the run automatically logs an issue for human engineer review and index tuning.
 
