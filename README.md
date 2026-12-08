@@ -327,7 +327,7 @@ const artifacts = validator.compileContracts(
 console.log(artifacts.fieldCount, evaluateContractSyncSuite().guardedMatched); // 2, 12
 ```
 
-Measured with `node --input-type=module -e 'import { evaluateContractSyncSuite } from "./src/index.js"; console.log(evaluateContractSyncSuite());'` and `node --test tests/fullstack_contract_sync.test.mjs`: route-only baseline `5 / 12` (`framesOver16MsBaseline: 2`) -> **`12 / 12` (`framesOver16MsGuarded: 0`)**, `6 / 6` unit/property tests passing (`60 / 60` total suite green in `648.68ms`).
+Measured with `node src/cli.js validate-contract --eval` and `node --test tests/fullstack_contract_sync.test.mjs`: route-only baseline `5 / 12` (`framesOver16MsBaseline: 2`) -> **`12 / 12` (`framesOver16MsGuarded: 0`)**, `12 / 12` tests passing (`66 / 66` total suite green).
 
 ### Limits
 - Compiles typed TypeScript DTO hooks and Go response structs in memory from supplied contract JSON rather than scraping ASTs from remote Git repositories or dialing live production endpoints.

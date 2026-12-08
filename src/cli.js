@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import {
   UIPatternIndexer,
   RelationalSchemaCompiler,
+  ContractSyncValidator,
+  evaluateContractSyncSuite,
   verifyOutput,
   repairOutput,
 } from './index.js';
@@ -130,6 +132,17 @@ export function runCli(argv) {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, JSON.stringify(artifact, null, 2));
     return { exitCode: 0, payload: { written: true, target, patternCount: artifact.patternCount } };
+  }
+
+  if (command === 'validate-contract') {
+    if (opts.eval || argv.includes('--eval')) {
+      return { exitCode: 0, payload: evaluateContractSyncSuite() };
+    }
+    const loaded = readJsonFile(opts.input, 'object');
+    if (loaded.error) return { exitCode: 1, payload: { error: loaded.error } };
+    const validator = new ContractSyncValidator();
+    const res = validator.validateContract(loaded.data.reactSpec, loaded.data.backendSpec, loaded.data.perf);
+    return { exitCode: res.compatible ? 0 : 2, payload: res };
   }
 
   return { exitCode: 1, payload: { error: `Unknown command: ${command}` } };
