@@ -312,6 +312,26 @@ Measured: `node --test tests/secure_delivery.test.mjs` — 6/6 passing (normal r
 - No account system: the caller authenticates the subject upstream; the gate only decides access for the authenticated id and roles it is given.
 - Tokens are stateless HMAC with a TTL (default 300s): revocation is short TTLs or secret rotation, there is no blocklist.
 
+## Fullstack React/Go Contract & Frame-Budget Sync
+
+`ContractSyncValidator` (`src/fullstack_contract_sync.js`) validates schema alignment between React feature consumers and Go REST handlers, rejecting float currency fields, missing fields, backend p95 SLA overruns, and renders exceeding the `16.0 ms` UI frame budget, while compiling aligned TypeScript hook (`use<Feature>`) and Go struct definitions from one contract.
+
+```javascript
+import { ContractSyncValidator, evaluateContractSyncSuite } from 'ui-pattern-indexer';
+
+const validator = new ContractSyncValidator();
+const artifacts = validator.compileContracts(
+  { featureName: 'OrderCheckoutSummary', endpoint: '/api/v1/checkout/summary', method: 'GET', frameBudgetMs: 16.0, requiredFields: [{ name: 'order_id', type: 'string', currency: false }, { name: 'total_cents', type: 'int', currency: true }] },
+  { serviceName: 'checkout-go-svc', endpoint: '/api/v1/checkout/summary', method: 'GET', maxP95Ms: 120, fields: [{ name: 'order_id', goType: 'string', jsonType: 'string', currency: false }, { name: 'total_cents', goType: 'int64', jsonType: 'int', currency: true }] }
+);
+console.log(artifacts.fieldCount, evaluateContractSyncSuite().guardedMatched); // 2, 12
+```
+
+Measured with `node --input-type=module -e 'import { evaluateContractSyncSuite } from "./src/index.js"; console.log(evaluateContractSyncSuite());'` and `node --test tests/fullstack_contract_sync.test.mjs`: route-only baseline `5 / 12` (`framesOver16MsBaseline: 2`) -> **`12 / 12` (`framesOver16MsGuarded: 0`)**, `6 / 6` unit/property tests passing (`60 / 60` total suite green in `648.68ms`).
+
+### Limits
+- Compiles typed TypeScript DTO hooks and Go response structs in memory from supplied contract JSON rather than scraping ASTs from remote Git repositories or dialing live production endpoints.
+
 ## Maintenance Loop
 A scheduled daily GitHub Actions workflow executes the benchmark suite across synthetic UI taxonomy updates and monitors query latency distributions. If p95 latency exceeds the 35ms SLA threshold or schema validation fails, the run automatically logs an issue for human engineer review and index tuning.
 
