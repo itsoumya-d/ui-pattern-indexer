@@ -15,3 +15,8 @@ export {
 export { RelationalSchemaCompiler, RelationalCompilerError } from './relational_compiler.js';
 export { MediaConsentStore, MediaConsentError } from './media_consent_store.js';
 export { DocumentAccessGate, SecureDeliveryError } from './secure_delivery.js';
+export {
+  ContractSyncValidator,
+  ContractSyncError,
+  evaluateContractSyncSuite,
+} from './fullstack_contract_sync.js';
