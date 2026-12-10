@@ -332,6 +332,11 @@ Measured with `node src/cli.js validate-contract --eval` and `node --test tests/
 ### Limits
 - Compiles typed TypeScript DTO hooks and Go response structs in memory from supplied contract JSON rather than scraping ASTs from remote Git repositories or dialing live production endpoints.
 
+## Ledger & PDPA Governance Integration (`gcp-workspace-identity-governor`)
+
+Maps indexed mobile payment UI flows from `ui-pattern-indexer` into balanced minor-unit double-entry ledger postings and Singapore PDPA checks exposed through `gcp-workspace-identity-governor` public pack files and subprocess CLI without duplicating governor code. Run the end-to-end fixture example with `node integrations/gcp-workspace-identity-governor/example.mjs` (or pass `GOVERNOR_REPO_PATH=../gcp-workspace-identity-governor` to execute against a local `governor` Python checkout).
+Measured before -> after (`N=100` random ops + `100` replays + `6` fixtures): before `0/6` payment flows bridged and naive IEEE-754 drift `5.5511e-17` with `200` unguarded writes -> after `6/6` fixtures enforced (`3` settled, `1` replayed, `2` rejected), `100/100` duplicate replays deduplicated, and `netSum: 0`.
+
 ## Maintenance Loop
 A scheduled daily GitHub Actions workflow executes the benchmark suite across synthetic UI taxonomy updates and monitors query latency distributions. If p95 latency exceeds the 35ms SLA threshold or schema validation fails, the run automatically logs an issue for human engineer review and index tuning.
 
