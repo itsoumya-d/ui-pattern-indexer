@@ -20,3 +20,8 @@ export {
   ContractSyncError,
   evaluateContractSyncSuite,
 } from './fullstack_contract_sync.js';
+export {
+  SurfaceReleaseGate,
+  SurfaceReleaseError,
+  evaluateSurfaceReleaseSuite,
+} from './surface_release_gate.js';

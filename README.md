@@ -332,6 +332,35 @@ Measured with `node src/cli.js validate-contract --eval` and `node --test tests/
 ### Limits
 - Compiles typed TypeScript DTO hooks and Go response structs in memory from supplied contract JSON rather than scraping ASTs from remote Git repositories or dialing live production endpoints.
 
+## Web & Mobile Cloud Release Readiness Gate
+
+`SurfaceReleaseGate` (`src/surface_release_gate.js`) validates web and React Native releases together before AWS deployment: it checks that every target surface has registered `UIPatternIndexer` patterns (`web`, `ios`, `android`), verifies REST routes obey the AWS API Gateway `29,000 ms` timeout ceiling, blocks unindexed DynamoDB `scan` queries and missing `GSI` key conditions, enforces surface bundle caps (`512 KB` web / `2,048 KB` native), and rejects AI-assisted diffs that add no tests, skip tests, disable lint rules, or leak `AKIA...` credential patterns before compiling the deployment manifest.
+
+```javascript
+import { UIPatternIndexer, SurfaceReleaseGate, evaluateSurfaceReleaseSuite } from 'ui-pattern-indexer';
+
+const idx = new UIPatternIndexer();
+idx.addPattern({ id: 'p-web', title: 'Feed Web', platform: 'web', category: 'feed' });
+idx.addPattern({ id: 'p-ios', title: 'Feed iOS', platform: 'ios', category: 'feed' });
+idx.addPattern({ id: 'p-and', title: 'Feed Android', platform: 'android', category: 'feed' });
+
+const manifest = new SurfaceReleaseGate().compileDeploymentManifest({
+  featureId: 'care-feed',
+  surfaces: ['web', 'react-native'],
+  patternIds: ['p-web', 'p-ios', 'p-and'],
+  routes: [{ method: 'GET', path: '/api/v1/feed', auth: 'jwt', timeoutMs: 1200 }],
+  tables: [{ tableName: 'feed', partitionKey: 'pk', accessPattern: 'query', keyCondition: 'pk = :id' }],
+  bundles: { webBundleKb: 320, nativeBundleKb: 1024 },
+  diffCheck: { testsAdded: 2, lintDisabledCount: 0, skippedTests: 0, diffText: '+ const ok = true;' },
+}, idx);
+console.log(manifest.ciGatePassed, evaluateSurfaceReleaseSuite().guardedMatched); // true, 12
+```
+
+Measured with `node src/cli.js release-check --eval`: naive check `3 / 12` (`9` false-positive releases) -> **`12 / 12` (`0` false positives)**, `6 / 6` tests in `tests/surface_release_gate.test.mjs`.
+
+### Limits
+- Evaluates supplied release manifests, DynamoDB access metadata, and diff strings locally rather than calling live AWS CloudFormation or DynamoDB endpoints.
+
 ## Ledger & PDPA Governance Integration (`gcp-workspace-identity-governor`)
 
 Maps indexed mobile payment UI flows from `ui-pattern-indexer` into balanced minor-unit double-entry ledger postings and Singapore PDPA checks exposed through `gcp-workspace-identity-governor` public pack files and subprocess CLI without duplicating governor code. Run the end-to-end fixture example with `node integrations/gcp-workspace-identity-governor/example.mjs` (or pass `GOVERNOR_REPO_PATH=../gcp-workspace-identity-governor` to execute against a local `governor` Python checkout).
