@@ -10,6 +10,8 @@ import {
   RelationalSchemaCompiler,
   ContractSyncValidator,
   evaluateContractSyncSuite,
+  SurfaceReleaseGate,
+  evaluateSurfaceReleaseSuite,
   verifyOutput,
   repairOutput,
 } from './index.js';
@@ -143,6 +145,18 @@ export function runCli(argv) {
     const validator = new ContractSyncValidator();
     const res = validator.validateContract(loaded.data.reactSpec, loaded.data.backendSpec, loaded.data.perf);
     return { exitCode: res.compatible ? 0 : 2, payload: res };
+  }
+
+  if (command === 'release-check') {
+    if (opts.eval || argv.includes('--eval')) {
+      return { exitCode: 0, payload: evaluateSurfaceReleaseSuite() };
+    }
+    const loaded = readJsonFile(opts.input, 'object');
+    if (loaded.error) return { exitCode: 1, payload: { error: loaded.error } };
+    const res = new SurfaceReleaseGate().validateRelease(loaded.data.spec, null, {
+      lookupPattern: (id) => (loaded.data.patterns || []).find((p) => p.id === id) || null,
+    });
+    return { exitCode: res.ready ? 0 : 2, payload: res };
   }
 
   return { exitCode: 1, payload: { error: `Unknown command: ${command}` } };
