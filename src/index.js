@@ -25,3 +25,10 @@ export {
   SurfaceReleaseError,
   evaluateSurfaceReleaseSuite,
 } from './surface_release_gate.js';
+export {
+  LeadIntakeRouter,
+  LeadIntakeError,
+  ALLOWED_LEAD_SOURCES,
+  MAX_SEQUENCE_STEPS,
+  evaluateLeadIntakeSuite,
+} from './lead_intake_router.js';
