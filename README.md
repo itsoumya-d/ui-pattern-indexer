@@ -361,6 +361,27 @@ Measured with `node src/cli.js release-check --eval`: naive check `3 / 12` (`9` 
 ### Limits
 - Evaluates supplied release manifests, DynamoDB access metadata, and diff strings locally rather than calling live AWS CloudFormation or DynamoDB endpoints.
 
+## Multi-Source Lead Intake, Assignment & Follow-Up Scheduler
+
+After this, developers can normalize third-party lead webhooks (`meta_lead_ads`, `web_form`, `webhook`, `messaging_inbound`), deduplicate replays, assign owners round-robin, verify alert UI patterns against `UIPatternIndexer`, and generate follow-up schedules in `src/lead_intake_router.js` (`LeadIntakeRouter`, `LeadIntakeError`, `evaluateLeadIntakeSuite`).
+
+```javascript
+import { UIPatternIndexer, LeadIntakeRouter, evaluateLeadIntakeSuite } from 'ui-pattern-indexer';
+
+const idx = new UIPatternIndexer();
+idx.addPattern({ id: 'lead-alert-card', title: 'Instant Alert Banner', platform: 'ios', category: 'alerts' });
+
+const router = new LeadIntakeRouter({ signingSecret: 'demo-key', owners: ['rep-1', 'rep-2'], patternIds: ['lead-alert-card'] }, idx);
+const payload = { source: 'meta_lead_ads', externalId: 'lead-901', email: 'asha@example.com' };
+const result = router.ingestLead(payload, router.signPayload(payload), { sequenceDelaysHours: [0, 24, 72] });
+console.log(result.assignedOwner, result.schedule.length, evaluateLeadIntakeSuite().routerPassed); // rep-1 3 12
+```
+
+Measured with `node --test tests/lead_intake_router.test.mjs`: unguarded payload check **`5 / 12`** -> `LeadIntakeRouter` **`12 / 12`** (`6 / 6` tests passing, rejecting spoofed HMACs, invalid sources, out-of-range follow-up steps, and dispatcher errors).
+
+### Lead Intake Limits
+- Evaluates HMAC signatures, deduplication keys (`source:externalId`), UI pattern references, and follow-up timestamps synchronously in memory; external WhatsApp/Meta Graph HTTP requests and database persistence happen in the caller's `dispatcher` callback.
+
 ## Ledger & PDPA Governance Integration (`gcp-workspace-identity-governor`)
 
 Maps indexed mobile payment UI flows from `ui-pattern-indexer` into balanced minor-unit double-entry ledger postings and Singapore PDPA checks exposed through `gcp-workspace-identity-governor` public pack files and subprocess CLI without duplicating governor code. Run the end-to-end fixture example with `node integrations/gcp-workspace-identity-governor/example.mjs` (or pass `GOVERNOR_REPO_PATH=../gcp-workspace-identity-governor` to execute against a local `governor` Python checkout).
