@@ -1,0 +1,128 @@
+[
+  {
+    "id": "route-search-list",
+    "patternId": "pat_pattern_search",
+    "platform": "web",
+    "expected_allowed": true,
+    "contract": {
+      "endpoint": "/api/v1/patterns",
+      "frontend_method": "GET",
+      "backend_method": "GET",
+      "frontend_fields": { "items": "array", "total": "integer", "nextCursor": "string" },
+      "backend_fields": { "items": "array", "total": "integer", "nextCursor": "string" },
+      "cors_origins": ["https://app.example.com"],
+      "allow_credentials": true,
+      "auth_required": true,
+      "rate_limit_rps": 60,
+      "p95_latency_ms": 42,
+      "payload_kb": 128,
+      "is_list_endpoint": true,
+      "paginated": true
+    }
+  },
+  {
+    "id": "route-bookmark-create",
+    "patternId": "pat_bookmark_modal",
+    "platform": "ios",
+    "expected_allowed": true,
+    "contract": {
+      "endpoint": "/api/v1/bookmarks",
+      "frontend_method": "POST",
+      "backend_method": "POST",
+      "frontend_fields": { "bookmarkId": "string", "savedAt": "string" },
+      "backend_fields": { "bookmarkId": "string", "savedAt": "string" },
+      "cors_origins": ["https://app.example.com"],
+      "allow_credentials": true,
+      "auth_required": true,
+      "rate_limit_rps": 30,
+      "p95_latency_ms": 65,
+      "payload_kb": 16,
+      "is_list_endpoint": false,
+      "paginated": false
+    }
+  },
+  {
+    "id": "route-missing-field",
+    "patternId": "pat_pattern_search",
+    "platform": "web",
+    "expected_allowed": false,
+    "contract": {
+      "endpoint": "/api/v1/patterns/facets",
+      "frontend_method": "GET",
+      "backend_method": "GET",
+      "frontend_fields": { "facets": "object", "etag": "string" },
+      "backend_fields": { "facets": "object" },
+      "cors_origins": ["https://app.example.com"],
+      "allow_credentials": false,
+      "auth_required": true,
+      "rate_limit_rps": 40,
+      "p95_latency_ms": 38,
+      "payload_kb": 32,
+      "is_list_endpoint": false,
+      "paginated": false
+    }
+  },
+  {
+    "id": "route-wildcard-cors-creds",
+    "patternId": "pat_bookmark_modal",
+    "platform": "ios",
+    "expected_allowed": false,
+    "contract": {
+      "endpoint": "/api/v1/bookmarks/export",
+      "frontend_method": "POST",
+      "backend_method": "POST",
+      "frontend_fields": { "exportUrl": "string" },
+      "backend_fields": { "exportUrl": "string" },
+      "cors_origins": ["*"],
+      "allow_credentials": true,
+      "auth_required": true,
+      "rate_limit_rps": 10,
+      "p95_latency_ms": 95,
+      "payload_kb": 24,
+      "is_list_endpoint": false,
+      "paginated": false
+    }
+  },
+  {
+    "id": "route-missing-auth",
+    "patternId": "pat_admin_panel",
+    "platform": "web",
+    "expected_allowed": false,
+    "contract": {
+      "endpoint": "/api/v1/admin/collections",
+      "frontend_method": "DELETE",
+      "backend_method": "DELETE",
+      "frontend_fields": { "deleted": "boolean" },
+      "backend_fields": { "deleted": "boolean" },
+      "cors_origins": ["https://admin.example.com"],
+      "allow_credentials": true,
+      "auth_required": false,
+      "rate_limit_rps": 10,
+      "p95_latency_ms": 50,
+      "payload_kb": 8,
+      "is_list_endpoint": false,
+      "paginated": false
+    }
+  },
+  {
+    "id": "route-latency-breach",
+    "patternId": "pat_pattern_search",
+    "platform": "web",
+    "expected_allowed": false,
+    "contract": {
+      "endpoint": "/api/v1/patterns/full",
+      "frontend_method": "GET",
+      "backend_method": "GET",
+      "frontend_fields": { "items": "array" },
+      "backend_fields": { "items": "array" },
+      "cors_origins": ["https://app.example.com"],
+      "allow_credentials": false,
+      "auth_required": true,
+      "rate_limit_rps": 20,
+      "p95_latency_ms": 480,
+      "payload_kb": 256,
+      "is_list_endpoint": true,
+      "paginated": true
+    }
+  }
+]

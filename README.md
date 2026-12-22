@@ -387,6 +387,12 @@ Measured with `node --test tests/lead_intake_router.test.mjs`: unguarded payload
 Maps indexed mobile payment UI flows from `ui-pattern-indexer` into balanced minor-unit double-entry ledger postings and Singapore PDPA checks exposed through `gcp-workspace-identity-governor` public pack files and subprocess CLI without duplicating governor code. Run the end-to-end fixture example with `node integrations/gcp-workspace-identity-governor/example.mjs` (or pass `GOVERNOR_REPO_PATH=../gcp-workspace-identity-governor` to execute against a local `governor` Python checkout).
 Measured before -> after (`N=100` random ops + `100` replays + `6` fixtures): before `0/6` payment flows bridged and naive IEEE-754 drift `5.5511e-17` with `200` unguarded writes -> after `6/6` fixtures enforced (`3` settled, `1` replayed, `2` rejected), `100/100` duplicate replays deduplicated, and `netSum: 0`.
 
+## API Contract Admission Integration (`k8s-runtime-admission-guard`)
+
+Together, `ui-pattern-indexer` and [`k8s-runtime-admission-guard`](https://github.com/itsoumya-d/k8s-runtime-admission-guard) validate indexed UI route patterns against backend field schemas, CORS/auth/rate-limit rules, and p95 latency/pagination budgets via `scripts/guard.py contract --file <json>` without duplicating guard code.
+Run: `node integrations/k8s-runtime-admission-guard/example.mjs` (or set `GUARD_REPO_PATH=/path/to/k8s-runtime-admission-guard` to execute the live Python CLI).
+Measured before -> after (`6` fixture UI routes, `1` command): `0 / 6` routes gated -> `6 / 6` matched (`2` admitted, `4` rejected, `6 / 6` tests passing).
+
 ## Maintenance Loop
 A scheduled daily GitHub Actions workflow executes the benchmark suite across synthetic UI taxonomy updates and monitors query latency distributions. If p95 latency exceeds the 35ms SLA threshold or schema validation fails, the run automatically logs an issue for human engineer review and index tuning.
 
