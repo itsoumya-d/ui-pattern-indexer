@@ -32,3 +32,9 @@ export {
   MAX_SEQUENCE_STEPS,
   evaluateLeadIntakeSuite,
 } from './lead_intake_router.js';
+export {
+  AiContributionReviewGate,
+  AiContributionError,
+  DEFAULT_MAX_CHANGED_LINES,
+  evaluateAiContributionSuite,
+} from './ai_contribution_review.js';

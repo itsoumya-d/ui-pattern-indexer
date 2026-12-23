@@ -393,6 +393,41 @@ Together, `ui-pattern-indexer` and [`k8s-runtime-admission-guard`](https://githu
 Run: `node integrations/k8s-runtime-admission-guard/example.mjs` (or set `GUARD_REPO_PATH=/path/to/k8s-runtime-admission-guard` to execute the live Python CLI).
 Measured before -> after (`6` fixture UI routes, `1` command): `0 / 6` routes gated -> `6 / 6` matched (`2` admitted, `4` rejected, `6 / 6` tests passing).
 
+## AI-Assisted Contribution Review Gate
+
+`AiContributionReviewGate` (`src/ai_contribution_review.js`) validates AI-assisted pull request changes before merge across human ownership acknowledgement, diff size limits (`DEFAULT_MAX_CHANGED_LINES = 400`), automated test requirements, registered UI pattern IDs in `UIPatternIndexer`, and static diff checks (SQL concatenation, unsafe DOM sinks, hardcoded credentials, skipped tests, and suppressed warnings).
+
+```javascript
+import { UIPatternIndexer, AiContributionReviewGate, evaluateAiContributionSuite } from 'ui-pattern-indexer';
+
+const indexer = new UIPatternIndexer();
+indexer.addPattern({ id: 'pat-grid-web', title: 'Data Grid', platform: 'web', category: 'table' });
+
+const gate = new AiContributionReviewGate();
+const result = gate.reviewContribution(
+  {
+    changeId: 'chg-402',
+    aiAssisted: true,
+    reviewerAcknowledged: true,
+    changedLines: 120,
+    files: ['src/OrdersController.cs', 'wwwroot/js/order-grid.js'],
+    patternIds: ['pat-grid-web'],
+    diffText: '+ using var cmd = new SqlCommand("SELECT id FROM orders WHERE id = @id", conn);',
+    testsAdded: 2,
+    testsPassed: true,
+  },
+  indexer,
+);
+console.log(result.approved, evaluateAiContributionSuite());
+// true { totalCases: 12, baselinePassed: 4, gatedPassed: 12, gatedAccuracy: 1 }
+```
+
+Measured with `node --test tests/ai_contribution_review.test.mjs`: `testsPassed`-only baseline matched **4/12** expected approvals; `AiContributionReviewGate` matched **12/12** (`7/7` tests passing).
+
+### Contribution Review Limits
+- Runs pattern-based diff inspection synchronously in memory; it does not execute a full compiler, AST parser, or live Git provider webhook.
+- Caller-supplied static analyzers run via the optional `deps.runStaticCheck(files)` callback, with thrown errors or invalid return shapes surfaced as `AiContributionError('CHECK_RUNNER_FAILED')`.
+
 ## Maintenance Loop
 A scheduled daily GitHub Actions workflow executes the benchmark suite across synthetic UI taxonomy updates and monitors query latency distributions. If p95 latency exceeds the 35ms SLA threshold or schema validation fails, the run automatically logs an issue for human engineer review and index tuning.
 
