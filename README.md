@@ -428,6 +428,16 @@ Measured with `node --test tests/ai_contribution_review.test.mjs`: `testsPassed`
 - Runs pattern-based diff inspection synchronously in memory; it does not execute a full compiler, AST parser, or live Git provider webhook.
 - Caller-supplied static analyzers run via the optional `deps.runStaticCheck(files)` callback, with thrown errors or invalid return shapes surfaced as `AiContributionError('CHECK_RUNNER_FAILED')`.
 
+## Responsive & Accessibility Contract Validator (`src/responsive_a11y_contract.js`)
+
+`ResponsiveA11yContract`, `computeContrastRatio`, and `evaluateResponsiveContractSuite` validate UI component specs across `mobile`/`tablet`/`desktop` breakpoint overflow, required API states (`loading`, `empty`, `error`, `success`), accessible labels and semantic roles, `44px` minimum touch targets, `16ms` render-time frame budgets, WCAG AA contrast (`4.5:1` normal, `3.0:1` large), and optional `deps.fetchApiContract(endpoint)` field-binding checks (`ResponsiveContractError('API_CONTRACT_FAILED')`).
+
+```bash
+node --test tests/responsive_a11y_contract.test.mjs
+```
+
+Measured across the 12-case deterministic suite (`evaluateResponsiveContractSuite`): naive non-empty-breakpoints baseline **`2 / 12`** -> `ResponsiveA11yContract` **`12 / 12`** (`7 / 7` tests passing in `0.16 s`). Limits: validates declarative component specs and injected contract loaders offline; does not measure live browser DOM layouts or real GPU frame timings.
+
 ## Maintenance Loop
 A scheduled daily GitHub Actions workflow executes the benchmark suite across synthetic UI taxonomy updates and monitors query latency distributions. If p95 latency exceeds the 35ms SLA threshold or schema validation fails, the run automatically logs an issue for human engineer review and index tuning.
 
