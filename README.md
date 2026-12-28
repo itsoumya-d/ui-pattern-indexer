@@ -393,6 +393,12 @@ Together, `ui-pattern-indexer` and [`k8s-runtime-admission-guard`](https://githu
 Run: `node integrations/k8s-runtime-admission-guard/example.mjs` (or set `GUARD_REPO_PATH=/path/to/k8s-runtime-admission-guard` to execute the live Python CLI).
 Measured before -> after (`6` fixture UI routes, `1` command): `0 / 6` routes gated -> `6 / 6` matched (`2` admitted, `4` rejected, `6 / 6` tests passing).
 
+## Catalog Sync Integration (`commerce-erp-sync`)
+
+Together, `ui-pattern-indexer` and [`commerce-erp-sync`](https://github.com/itsoumya-d/commerce-erp-sync) validate UI catalog entries against indexed platform patterns and sync them through the public `POST /products/sync` contract (`integrations/commerce-erp-sync/adapter.mjs`) without copying ERP code.
+Run: `node integrations/commerce-erp-sync/example.mjs` (set `COMMERCE_ERP_SYNC_URL` to call a live `commerce-erp-sync` endpoint; tests: `node --test tests/commerce_erp_sync_integration.test.mjs`).
+Measured on the 6-entry fixture: `0 / 6` verified before -> `4 / 6` compiled, `2 / 6` invalid entries rejected, `7 / 7` integration tests passing.
+
 ## AI-Assisted Contribution Review Gate
 
 `AiContributionReviewGate` (`src/ai_contribution_review.js`) validates AI-assisted pull request changes before merge across human ownership acknowledgement, diff size limits (`DEFAULT_MAX_CHANGED_LINES = 400`), automated test requirements, registered UI pattern IDs in `UIPatternIndexer`, and static diff checks (SQL concatenation, unsafe DOM sinks, hardcoded credentials, skipped tests, and suppressed warnings).

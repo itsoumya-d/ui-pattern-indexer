@@ -1,0 +1,76 @@
+{
+  "source_system": "ui_catalog",
+  "patterns": [
+    { "id": "pat-card-web", "title": "Catalog Card Web", "platform": "web", "category": "catalog" },
+    { "id": "pat-card-ios", "title": "Catalog Card iOS", "platform": "ios", "category": "catalog" },
+    { "id": "pat-row-android", "title": "Catalog Row Android", "platform": "android", "category": "catalog" }
+  ],
+  "entries": [
+    {
+      "sku": "SKU-1001",
+      "title": "Annual Membership Web",
+      "patternId": "pat-card-web",
+      "platform": "web",
+      "priceMinor": 1900,
+      "currency": "nzd",
+      "stock": 500
+    },
+    {
+      "sku": "SKU-1002",
+      "title": "Pro Plan iOS",
+      "patternId": "pat-card-ios",
+      "platform": "ios",
+      "priceMinor": 4900,
+      "currency": "NZD",
+      "stock": 250
+    },
+    {
+      "sku": "SKU-1003",
+      "title": "Collector Edition Guide",
+      "patternId": "pat-row-android",
+      "platform": "android",
+      "priceMinor": 3500,
+      "currency": "usd",
+      "stock": 120
+    },
+    {
+      "sku": "SKU-1004",
+      "title": "Gift Voucher Web",
+      "patternId": "pat-card-web",
+      "platform": "web",
+      "priceMinor": 2500,
+      "currency": "nzd",
+      "stock": 999
+    },
+    {
+      "sku": "SKU-BAD-PRICE",
+      "title": "Negative Price Item",
+      "patternId": "pat-card-web",
+      "platform": "web",
+      "priceMinor": -100,
+      "currency": "NZD",
+      "stock": 10
+    },
+    {
+      "sku": "SKU-BAD-PAT",
+      "title": "Missing Pattern Item",
+      "patternId": "pat-missing",
+      "platform": "web",
+      "priceMinor": 1000,
+      "currency": "NZD",
+      "stock": 10
+    }
+  ],
+  "sample_summary": {
+    "source_system": "ui_catalog",
+    "received": 4,
+    "created": 3,
+    "updated": 1,
+    "unchanged": 0,
+    "rejected": 0,
+    "dead_letters": [],
+    "audit": [
+      { "sku": "SKU-1001", "action": "created", "at": "2026-12-28T03:00:00Z" }
+    ]
+  }
+}
