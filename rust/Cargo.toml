@@ -1,0 +1,3 @@
+[workspace]
+resolver = "2"
+members = ["validate_payment_journey"]

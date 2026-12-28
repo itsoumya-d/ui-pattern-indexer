@@ -456,3 +456,13 @@ First prompt to give your agent:
 
 ## License
 [MIT](LICENSE) © 2026 Soumya Debnath
+
+## Native core (Rust)
+
+`rust/validate_payment_journey` is the Rust version of `validatePaymentJourney` in `integrations/gcp-workspace-identity-governor/adapter.mjs`. It validates one UI payment journey against indexed platform patterns and Singapore PDPA limits, returning a normalized minor-unit posting or a typed error.
+
+Why native: It runs without a Node runtime, uses integer minor units with zero unsafe code, and turns every invalid state into a typed error.
+
+Run its tests: `cd rust && cargo test --all`
+
+Parity: the Rust code and the original give the same answer on all 12 cases of `fixtures/validate_payment_journey.json`, which `scripts/native_fixtures.mjs` writes by running the original.
