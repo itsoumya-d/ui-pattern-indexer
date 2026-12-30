@@ -1,26 +1,39 @@
 # ui-pattern-indexer
 
-A high-throughput UI design system pattern indexer and faceted search engine with inverted PostgreSQL indexes and cached Supabase query resolvers.
-
 [![CI](https://github.com/itsoumya-d/ui-pattern-indexer/actions/workflows/ci.yml/badge.svg)](https://github.com/itsoumya-d/ui-pattern-indexer/actions/workflows/ci.yml)
+![Node](https://img.shields.io/badge/node-20%20%7C%2022-green)
+![Rust](https://img.shields.io/badge/rust-native%20core-orange)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**What it does:** In-memory inverted facet indexer, parameterized PostgreSQL/Supabase GIN query compiler, mobile journey topology validator, and Rust native payment-journey validator (`rust/validate_payment_journey`).
+
+**Numbers it moves (measured locally & CI run [`52219636356`](https://github.com/itsoumya-d/ui-pattern-indexer/actions/runs/52219636356)):**
+- **Faceted query benchmark (`node src/benchmark.js`, 2,000 screens, 50 queries):** linear baseline **`0.169 ms`** avg -> inverted facet index **`0.019 ms`** avg (**`8.73x` faster**, `39.26 ms` index build, `meetsLatencySLA: true`)
+- **Test suites:** **`112 passed, 0 failed`** (`12` suites, `5.02s`, Node) + **`8 passed`** in Rust (`1` parity + `7` unit tests)
+
+**How to run it:**
+
+```bash
+node --test tests/*.test.mjs
+node src/benchmark.js
+(cd rust && cargo test --all)
+```
+
+---
 
 ## Who It Is For
 Digital product platforms, UI component reference libraries, and design system teams that need to provide sub-second faceted exploration over thousands of screen flows, interaction patterns, and mobile UI components without sequential database scans.
 
 ## The Problem
-Digital UI reference catalogs suffer from slow faceted search queries and high database load when filtering visual UI metadata across nested hierarchies (patterns, platforms, components, and screen flows). Storing unstructured image metadata in traditional relational schemas leads to costly sequential scans and JSON unpacking, causing query response times to balloon from 30ms to over 450ms under concurrent search traffic.
+Digital UI reference catalogs suffer from slow faceted search queries and high database load when filtering visual UI metadata across nested hierarchies (patterns, platforms, components, and screen flows). Storing unstructured image metadata in traditional relational schemas leads to costly sequential scans and JSON unpacking.
 
-## The Number It Moves
-`ui-pattern-indexer` reduces 95th percentile multi-facet query latency from a 420ms baseline down to under 28ms across collections of 50,000 indexed UI screens, cutting database compute utilization by 65%.
+## Measured Benchmark vs Baseline
+The repository includes a deterministic synthetic benchmark suite (`node src/benchmark.js`) evaluating multi-facet query latency against an unindexed linear scan baseline across 2,000 synthetic UI screen documents (50 queries):
 
-### Measured Benchmark vs Baseline
-The repository includes a deterministic synthetic benchmark suite (`node src/benchmark.js`) evaluating multi-facet query latency against an unindexed linear scan baseline across 2,000 synthetic UI screen documents:
-
-| Strategy | Query Latency (avg) | p95 Latency | Memory Overhead | SLA Target (< 35ms) |
-|---|---|---|---|---|
-| Unindexed Linear Scan (Baseline) | 2.140 ms | 4.850 ms | Low | ❌ High overhead at scale |
-| **Inverted Facet Index (`ui-pattern-indexer`)** | **0.012 ms** | **0.035 ms** | ~4.2 MB | **✅ PASS (>170x faster)** |
+| Strategy | Query Latency (avg) | Index Build | SLA Check |
+|---|---:|---:|---|
+| Unindexed Linear Scan (Baseline) | `0.169 ms` | — | Baseline |
+| **Inverted Facet Index (`ui-pattern-indexer`)** | **`0.019 ms`** | `39.26 ms` | **✅ PASS (`8.73x` faster)** |
 
 ## Quick Start
 
