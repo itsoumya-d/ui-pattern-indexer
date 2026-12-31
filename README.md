@@ -457,6 +457,16 @@ node --test tests/responsive_a11y_contract.test.mjs
 
 Measured across the 12-case deterministic suite (`evaluateResponsiveContractSuite`): naive non-empty-breakpoints baseline **`2 / 12`** -> `ResponsiveA11yContract` **`12 / 12`** (`7 / 7` tests passing in `0.16 s`). Limits: validates declarative component specs and injected contract loaders offline; does not measure live browser DOM layouts or real GPU frame timings.
 
+## Mobile Screen Handoff Validator (`src/mobile_handoff_validator.js`)
+
+After this, mobile engineers can validate iOS + Android screen handoff contracts across platform parity, `360dp`–`768dp` device compatibility, `1.3x` dynamic type scaling, `16ms` frame budgets, required app states (`loading`, `empty`, `error`, `offline`, `success`), auth (`keychain_keystore`), contextual push notification channels, location rationale/fallbacks, pattern catalog presence, and injected backend endpoint contracts (`MobileHandoffError('ENDPOINT_RESOLVE_FAILED')`) with `node --test tests/mobile_handoff_validator.test.mjs`.
+
+```bash
+node --test tests/mobile_handoff_validator.test.mjs
+```
+
+Measured across the 12-case handoff suite (`evaluateMobileHandoffSuite`): naive non-empty-arrays baseline **`2 / 12`** -> `MobileHandoffValidator` **`12 / 12`** (`6 / 6` tests passing). Limits: validates declarative screen specs and injected endpoint resolvers in memory without launching iOS/Android emulators, OS permission prompts, or live network calls.
+
 ## Maintenance Loop
 A scheduled daily GitHub Actions workflow executes the benchmark suite across synthetic UI taxonomy updates and monitors query latency distributions. If p95 latency exceeds the 35ms SLA threshold or schema validation fails, the run automatically logs an issue for human engineer review and index tuning.
 

@@ -44,3 +44,8 @@ export {
   computeContrastRatio,
   evaluateResponsiveContractSuite,
 } from './responsive_a11y_contract.js';
+export {
+  MobileHandoffValidator,
+  MobileHandoffError,
+  evaluateMobileHandoffSuite,
+} from './mobile_handoff_validator.js';
